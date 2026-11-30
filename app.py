@@ -6,7 +6,7 @@ import altair as alt
 from datetime import date, timedelta
 
 #Titulo de aplicacion
-st.tittle("Evolución de activos en portafolio")
+st.title("Evolución de activos en portafolio")
 
 #Panel lateral
 st.sidebar.header("Portafolio")
