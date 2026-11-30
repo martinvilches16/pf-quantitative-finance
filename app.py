@@ -1,20 +1,48 @@
 import streamlit as st
-import pandas as pd
+import pandas as pd 
 import numpy as np 
-import yfinance as yf
+import yfinance as yf 
+import altair as alt 
+from datetime import date, timedelta
 
-tickers = ['IVV', 'ILF', 'SOXX'] #SP500, LATAM, SEMICONDUCTORES
-vector_w = [0.5, 0.3, 0.2]
-vector_w = np.array(vector_w).reshape(-1,1)
+#Titulo de aplicacion
+st.tittle("Evolución de activos en portafolio")
 
-#========================
-#APPPPP
-#=========================
-st.title(':v')
-st.write(':v')
-st.multiselect(label='tickers',options=['IVV', 'ILF', 'SOXX'],key='tickers',default='SOXX')
-tickers=st.session_state['tickers']
-st.write(tickers)
-df_prices = yf.download(tickers,start='2024-01-01',end = '2026-09-30')['Close']
-df_prices = df_prices[tickers]
-st.dataframe(df_prices)
+#Panel lateral
+st.sidebar.header("Portafolio")
+entrada_tickers = st.sidebar.text_input("Tickers",value="IVV,ILF,SOXX")
+
+#Separar  tickers ingresados
+tickers = []
+for ticker in entrada_tickers:
+    ticker = ticker.strip().upper()
+    if ticker != "" and ticker not in tickers:
+        tickers.append(ticker)
+
+# ingresar pesos de tickers
+entrada_pesos = st.sidebar.text_input("Pesos", value="50,30,20")
+
+#Separar pesos ingresados
+pesos = []
+try:
+    for peso in entrada_pesos.split(","):
+        pesos.append(float(peso.strip()))
+except ValueError:
+    pesos = []
+    st.sidebar.warning("Ingresa valores numericos separados por coma ejemplo: 50,30,20")
+
+# Seleccionar rango de fechas
+fecha_inicio = st.sidebar.date_input("Fecha de inicio", value=date(2024,1,1))
+fecha_fin = st.sidebar.date_input("Fecha Fin", value=date.today())
+
+descargar = st.sidebar.button("Descargar datos")
+if not descargar:
+    st.info("Configura la cartera antes de descargar")
+    st.stop()
+
+#Descargar info desde yahoo finance
+datos = yf.download(tickers,start=fecha_inicio,end=fecha_fin, auto_adjust=False)
+if datos.empty:
+    st.warning('No hay fechas con precios disponibles')
+    st.stop()
+

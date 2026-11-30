@@ -5,7 +5,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 
 # instalar librerias desde archivo requirements
-pip3 install -r requirements.txt
+pip install -r requirements.txt
 
 # Comandos de git
 
